@@ -54,12 +54,25 @@ export function brandFile(): string {
   return process.env.OMB_BRAND_FILE || join(DATA_DIR, "brand.json");
 }
 
+export const BRAND_NAME_ENV = "OMB_BRAND_NAME";
+
+function namedByEnvironment(env: NodeJS.ProcessEnv): { brand: Brand; notice?: string } {
+  const raw = env[BRAND_NAME_ENV]?.trim();
+  if (!raw) return { brand: DEFAULT_BRAND };
+  const parsed = brandSchema.shape.name.safeParse(raw);
+  if (parsed.success) return { brand: { name: parsed.data } };
+  return { brand: DEFAULT_BRAND, notice: `${BRAND_NAME_ENV}: ${parsed.error.issues[0]?.message ?? "invalid"}; using the default brand` };
+}
+
 /** Never throws. */
-export function loadBrand(options: { file?: string; isEntitled?: (feature: string) => boolean } = {}): BrandStatus {
+export function loadBrand(options: { file?: string; isEntitled?: (feature: string) => boolean; env?: NodeJS.ProcessEnv } = {}): BrandStatus {
   const file = options.file ?? brandFile();
   const isEntitled = options.isEntitled ?? entitled;
-  const fallback = (notice?: string): BrandStatus =>
-    notice ? { brand: DEFAULT_BRAND, source: "default", file, notice } : { brand: DEFAULT_BRAND, source: "default", file };
+  const named = namedByEnvironment(options.env ?? process.env);
+  const fallback = (fileNotice?: string): BrandStatus => {
+    const notice = fileNotice ?? named.notice;
+    return notice ? { brand: named.brand, source: "default", file, notice } : { brand: named.brand, source: "default", file };
+  };
   if (!existsSync(file)) return fallback();
   let raw: unknown;
   try {
@@ -81,5 +94,6 @@ export function loadBrand(options: { file?: string; isEntitled?: (feature: strin
 
 export function describeBrand(status: BrandStatus): string {
   if (status.source === "file") return `brand: ${status.brand.name} (from ${status.file})`;
+  if (status.brand.name !== DEFAULT_BRAND.name) return `brand: ${status.brand.name} (from ${BRAND_NAME_ENV})`;
   return `brand: default${status.notice ? ` (${status.notice})` : ""}`;
 }

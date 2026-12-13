@@ -50,7 +50,7 @@ export function railwayChildEnvironments(env: NodeJS.ProcessEnv, home: string) {
     OMB_WEBHOOK_PORT: "8800",
     OMB_LOOPBACK_TRUST: "service",
     // The sign-in page names the server; a container's hostname is a random id.
-    OMB_ENVIRONMENT_LABEL: env.OMB_ENVIRONMENT_LABEL?.trim() || "OpenMausBot",
+    OMB_ENVIRONMENT_LABEL: env.OMB_ENVIRONMENT_LABEL?.trim() || env.OMB_BRAND_NAME?.trim() || "OpenMausBot",
     [CLOUD_SECRETS_FD_ENV]: String(SECRETS_FD),
     ...(origin ? { OMB_PUBLIC_URL: origin, OMB_WEBHOOK_PUBLIC_URL: env.OMB_WEBHOOK_PUBLIC_URL || origin } : {}),
   };

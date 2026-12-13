@@ -43,7 +43,8 @@ and talk to your bots.
 | `OMB_ADMIN_PASSWORD_HASH` | no | Use instead of the password itself: the output of `echo -n 'your password' \| docker run -i --rm --entrypoint node <image> /app/dist-server/railway-start.js hash`. |
 | `OMB_EDGE_SCHEME` | no | `http` only for a local `docker run` without TLS. Leave unset on Railway. |
 | `OMB_PUBLIC_URL` | no | Your own domain, such as `https://bots.example.com`. Defaults to `https://$RAILWAY_PUBLIC_DOMAIN`. |
-| `OMB_ENVIRONMENT_LABEL` | no | The name the sign-in page shows. Defaults to `OpenMausBot`. |
+| `OMB_BRAND_NAME` | no | Your company's name, shown in place of `OpenMausBot` in the app and the browser tab. At most 40 characters. |
+| `OMB_ENVIRONMENT_LABEL` | no | The name the sign-in page shows. Defaults to `OMB_BRAND_NAME`, then `OpenMausBot`. |
 | `CLAUDE_CODE_VERSION` | no | Build argument: the Claude Code version baked in (default `latest`). Redeploy to update Claude Code. |
 
 ## Security model

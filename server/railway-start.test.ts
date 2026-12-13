@@ -56,6 +56,7 @@ describe("the children's environments", () => {
       ANTHROPIC_API_KEY: "kept-for-the-server", OMB_ENVIRONMENT_LABEL: "OpenMausBot",
     });
     expect(railwayChildEnvironments({ OMB_ENVIRONMENT_LABEL: "Team bots" }, "/data").server.OMB_ENVIRONMENT_LABEL).toBe("Team bots");
+    expect(railwayChildEnvironments({ OMB_BRAND_NAME: "Acme Robotics" }, "/data").server).toMatchObject({ OMB_ENVIRONMENT_LABEL: "Acme Robotics", OMB_BRAND_NAME: "Acme Robotics" });
   });
 
   it("gives the edge only its port and paths", () => {

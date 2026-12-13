@@ -85,4 +85,25 @@ describe("the brand's favicon", () => {
     expect(brandSchema.safeParse({ name: "Agent Ada", favicon: "/icon.png" }).success).toBe(false);
     expect(brandSchema.safeParse({ name: "Agent Ada", favicon: `data:image/png;base64,${"A".repeat(130_000)}` }).success).toBe(false);
   });
+
+  it("takes the default name from OMB_BRAND_NAME, licensed or not", () => {
+    const file = join(tmpdir(), "omb-brand-missing", "brand.json");
+    const status = loadBrand({ file, isEntitled: unlicensed, env: { OMB_BRAND_NAME: "  Acme Robotics " } });
+    expect(status).toEqual({ brand: { name: "Acme Robotics" }, source: "default", file });
+    expect(describeBrand(status)).toBe("brand: Acme Robotics (from OMB_BRAND_NAME)");
+  });
+
+  it("keeps the default name and says why when OMB_BRAND_NAME is too long", () => {
+    const file = join(tmpdir(), "omb-brand-missing", "brand.json");
+    const status = loadBrand({ file, isEntitled: unlicensed, env: { OMB_BRAND_NAME: "x".repeat(41) } });
+    expect(status.brand).toEqual(DEFAULT_BRAND);
+    expect(status.notice).toContain("OMB_BRAND_NAME: name must be 40 characters or fewer");
+  });
+
+  it("prefers a licensed brand.json over OMB_BRAND_NAME, and keeps the variable's name when the file is refused", () => {
+    const file = brandFile(JSON.stringify({ name: "Reliable Platform" }));
+    const env = { OMB_BRAND_NAME: "Acme Robotics" };
+    expect(loadBrand({ file, isEntitled: licensed, env }).brand.name).toBe("Reliable Platform");
+    expect(loadBrand({ file, isEntitled: unlicensed, env }).brand.name).toBe("Acme Robotics");
+  });
 });
